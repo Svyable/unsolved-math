@@ -18,7 +18,8 @@ def test_threefold_quaternion_certificate() -> None:
     assert mul(mul(a, b), c) == 1
     assert (mul(a, c), mul(b, a), mul(c, b)) == (b, c, a)
     assert mul(a, b) != mul(b, a)
-    assert {1, a, b, mul(a, b), mul(a, a), mul(-1, a), mul(-1, b), mul(-1, mul(a, b))} == set(elements)
+    generated = {1, a, b, mul(a, b), mul(a, a), mul(-1, a), mul(-1, b), mul(-1, mul(a, b))}
+    assert generated == set(elements)
 
 
 def test_alexander_degree_and_double_cover_determinant() -> None:
