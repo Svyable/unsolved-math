@@ -3,7 +3,7 @@
 Universal interpolation and growth are proved in issue #29, not by these tests.
 Permutations compose right factor first.
 """
-from itertools import permutations, product
+from itertools import product
 
 Perm = tuple[int, ...]
 
@@ -142,3 +142,26 @@ def test_fixed_target_count_and_cutoff() -> None:
             assert (s-j)*A+j*(A+1) == n
             assert (s*F+j)*A >= n*F
     assert 100*1000*(1000-2) > 99*((1000+4)+1000*1000)
+
+
+def test_interval_block_lengths_linear_cutoff() -> None:
+    # The long-marker construction can use every length from A to 2A-1.
+    # Each payload is split into chunks of length r or r+1.
+    for r, t in ((3, 2), (4, 3), (10, 20), (400, 400)):
+        marker = r + 4
+        A = marker + t*r
+        for n in (A, A+1, 2*A-1, 2*A, 3*A+7, 100*A-1):
+            s, j = divmod(n, A)
+            lengths = [A]*(s-1) + [A+j]
+            free = 0
+            for length in lengths:
+                l = length-marker
+                z, v = divmod(l,r)
+                assert z >= v
+                assert (z-v)*r+v*(r+1) == l
+                free += l-2*z
+            # free/n >= 1-marker/A-2/r, exact rational arithmetic.
+            assert free*A*r >= n*(A*r-marker*r-2*A)
+    r, t = 400, 400
+    A = r+4+t*r
+    assert 100*(A*r-(r+4)*r-2*A) > 99*A*r
