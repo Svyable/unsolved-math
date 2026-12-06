@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -442,7 +442,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", extras = ["socks"], specifier = ">=0.28,<1" },
-    { name = "huggingface-hub", specifier = ">=0.34,<2" },
+    { name = "huggingface-hub", specifier = ">=0.34,<3" },
     { name = "ijson", specifier = ">=3.4,<4" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.17,<3" },
     { name = "pydantic", specifier = ">=2.11,<3" },
