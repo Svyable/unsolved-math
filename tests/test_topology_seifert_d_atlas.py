@@ -15,7 +15,7 @@ from math import gcd, prod
 def normalized(a):
     p = prod(a)
     b = tuple(-pow(p // x, -1, x) % x for x in a)
-    e, rem = divmod(1 + sum(y * (p // x) for x, y in zip(a, b)), p)
+    e, rem = divmod(1 + sum(y * (p // x) for x, y in zip(a, b, strict=True)), p)
     assert rem == 0
     return p, b, e
 
@@ -24,7 +24,7 @@ def shift(a):
     p, b, _ = normalized(a)
     n = (len(a) - 2) * p - sum(p // x for x in a)
     s = sum(F(sum((2*i-x)*(2*(i*y % x)-x) for i in range(1, x)), 4*x*x)
-            for x, y in zip(a, b))
+            for x, y in zip(a, b, strict=True))
     return (5 - F(n*n+1, p) - 12*s) / 4
 
 
@@ -33,7 +33,7 @@ def correction(a):
     n = (len(a)-2)*p - sum(p//x for x in a)
     t = low = 0
     for i in range(max(0, n+1)):
-        t += 1 + e*i - sum((i*y+x-1)//x for x,y in zip(a,b))
+        t += 1 + e*i - sum((i*y+x-1)//x for x,y in zip(a,b, strict=True))
         low = min(low,t)
     d = shift(a)-2*low
     assert d.denominator == 1 and d >= 0 and d % 2 == 0
@@ -51,7 +51,7 @@ def cf(a,b):
 
 def plumbing(a):
     _, b, e = normalized(a)
-    legs = [cf(x,y) for x,y in zip(a,b)]
+    legs = [cf(x,y) for x,y in zip(a,b, strict=True)]
     n = 1+sum(map(len,legs))
     A = [[0]*n for _ in range(n)]
     A[0][0] = e
@@ -66,7 +66,7 @@ def plumbing(a):
 
 
 def solve(A,b):
-    B = [[F(x) for x in row]+[F(y)] for row,y in zip(A,b)]
+    B = [[F(x) for x in row]+[F(y)] for row,y in zip(A,b, strict=True)]
     for i in range(len(B)):
         pivot = B[i][i]
         assert pivot > 0
@@ -74,7 +74,7 @@ def solve(A,b):
         for j in range(len(B)):
             if i != j:
                 q = B[j][i]
-                B[j] = [x-q*y for x,y in zip(B[j],B[i])]
+                B[j] = [x-q*y for x,y in zip(B[j],B[i], strict=True)]
     return [row[-1] for row in B]
 
 
@@ -97,10 +97,10 @@ def test_periods_and_controls():
                 ((3,7,10),2),((4,5,9),2),((2,3,7,43),0),
                 ((2,3,23,65),2),((2,3,41,239),6)]:
         assert correction(a)==d
-        assert correction(a[:-1]+(a[-1]+prod(a[:-1]),))==d
+        assert correction((*a[:-1], a[-1] + prod(a[:-1])))==d
         A = plumbing(a)
         k = [A[i][i]-2 for i in range(len(A))]
-        assert (len(A)-sum(x*y for x,y in zip(k,solve(A,k))))/4==shift(a)
+        assert (len(A)-sum(x*y for x,y in zip(k,solve(A,k), strict=True)))/4==shift(a)
 
 
 def test_regular_fiber_stable_split():
@@ -114,10 +114,10 @@ def test_regular_fiber_stable_split():
         assert v[0]==m and all(x.denominator==1 for x in v)
         for k in (1,2,3,5):
             r = k*m+1
-            _,b,e = normalized(a+(r,))
+            _,b,e = normalized((*a, r))
             assert b[-1]==k and b[:-1]==normalized(a)[1]
             assert e==normalized(a)[2]
             assert cf(r,k)==[m+1]+[2]*(k-1)
             assert cf(r,k)[0]-v[0]==1
             # Reflected family has complementary central weight.
-            assert normalized(a+(k*m-1,))[2]+e==len(a)+1
+            assert normalized((*a, k * m - 1))[2]+e==len(a)+1

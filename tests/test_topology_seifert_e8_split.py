@@ -56,8 +56,8 @@ def test_explicit_e8_splitting_basis():
     v = [6,3,4,2,2,1,3,2,1]
     unit = [[int(i==j) for i in range(9)] for j in range(9)]
     columns = [v] + [unit[j] for j in (0,1,2,3,5,7,8)]
-    columns += [[x+y for x,y in zip(unit[4],unit[6])]]
-    assert abs(determinant([list(row) for row in zip(*columns)])) == 1
+    columns += [[x+y for x,y in zip(unit[4],unit[6], strict=True)]]
+    assert abs(determinant([list(row) for row in zip(*columns, strict=True)])) == 1
     g = gram(a,columns)
     assert g[0] == [1]+[0]*8
     assert all(g[i][0]==0 for i in range(1,9))

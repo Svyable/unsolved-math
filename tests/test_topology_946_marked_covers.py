@@ -1,4 +1,4 @@
-"""Finite arithmetic from Conway–Powell, arXiv:1902.05321v4, Section 5.1.
+"""Finite arithmetic from Conway-Powell, arXiv:1902.05321v4, Section 5.1.
 
 The source supplies the geometric disk maps. These tests check their algebraic
 specializations, not the Kirby diagrams or the smooth type of closed covers.

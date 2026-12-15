@@ -39,7 +39,7 @@ def inflate(word: Word, m: int) -> Word:
 
 
 def relator(word: Word) -> Word:
-    return reduce((2,) + word + (-1,) + inverse(word))
+    return reduce((2, *word, -1, *inverse(word)))
 
 
 def mul(a: Perm, b: Perm) -> Perm:

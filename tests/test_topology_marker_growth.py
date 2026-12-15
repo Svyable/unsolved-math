@@ -3,7 +3,7 @@
 No huge interpolation word is computed. The universal claim is deductive.
 """
 
-from itertools import permutations, product
+from itertools import pairwise, permutations, product
 from math import factorial, gcd
 
 Perm = tuple[int, ...]
@@ -38,13 +38,13 @@ def closure(gens: tuple[Perm, ...]) -> set[Perm]:
 
 
 def differences(values: tuple[Perm, ...]) -> tuple[Perm, ...]:
-    return tuple(mul(a, inv(b)) for a, b in zip(values, values[1:], strict=False))
+    return tuple(mul(a, inv(b)) for a, b in pairwise(values))
 
 
 def blocks(payload: tuple[Perm, ...], length: int) -> list[tuple[Perm, ...]]:
     return [MARKER + seq for size in (length, length + 1)
             for seq in product(payload, repeat=size)
-            if all(a != b for a, b in zip(seq, seq[1:], strict=False))]
+            if all(a != b for a, b in pairwise(seq))]
 
 
 def recover(ds: tuple[Perm, ...], marker_index: int) -> tuple[Perm, ...]:
@@ -116,7 +116,7 @@ def test_cutoff_and_near_optimal_coefficient() -> None:
         assert (size - 4)**2 >= size
     # For epsilon=1/100, choose L=800 and A7; bound each loss by 1/200.
     size, length = factorial(7) // 2, 800
-    assert 200 * 4 <= length + 4
+    assert length + 4 >= 200 * 4
     assert (size - 4)**200 >= size**199
     for m in (2, 6, 30):
         for n in range(100, 200):

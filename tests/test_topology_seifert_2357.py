@@ -77,8 +77,8 @@ def test_positive_definite_unimodular_form() -> None:
 
 def test_short_characteristic_vector() -> None:
     a = matrix()
-    av = tuple(sum(x*y for x, y in zip(row, V)) for row in a)
+    av = tuple(sum(x*y for x, y in zip(row, V, strict=True)) for row in a)
     assert all((av[i] - a[i][i]) % 2 == 0 for i in range(9))
-    assert sum(x*y for x, y in zip(V, av)) == 1
+    assert sum(x*y for x, y in zip(V, av, strict=True)) == 1
     # Characteristic vectors of the identity form have odd coordinates.
     assert sum(1 for _ in V) == 9 > 1

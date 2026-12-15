@@ -100,7 +100,7 @@ def adjacent_subgroups(r: int, s: int) -> tuple[Graph, Graph]:
     Use labels 1=a1, 2=a2, W(a0,a1)=[a0**r,a1**s].
     """
     w = commutator((1,) * r, (2,) * s)
-    return fold(((1,), w)), fold(((2,), reduce_word((-1,) + w)))
+    return fold(((1,), w)), fold(((2,), reduce_word((-1, *w))))
 
 
 def graph_basis(graph: Graph) -> tuple[Word, ...]:
@@ -126,7 +126,7 @@ def test_exceptional_pair_and_four_edge_vanishing() -> None:
     for r in range(2, 31):
         for s in range(1, 21):
             w = commutator((1,) * r, (2,) * s)
-            u = reduce_word((-1,) + w)
+            u = reduce_word((-1, *w))
             p, left = adjacent_subgroups(r, s)
             assert graph_rank(p) == graph_rank(left) == 2
             assert not accepts(p, (2,)) and not accepts(left, (1,))

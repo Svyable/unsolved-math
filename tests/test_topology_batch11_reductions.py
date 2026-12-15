@@ -37,8 +37,8 @@ def normalized_data(a: tuple[int, ...]) -> tuple[int, tuple[int, ...]]:
     assert all(gcd(x, y) == 1 for x, y in combinations(a, 2))
     p = prod(a)
     beta = tuple((-pow(p // x, -1, x)) % x for x in a)
-    e = sum(Fraction(b, x) for x, b in zip(a, beta)) + Fraction(1, p)
-    assert e.denominator == 1 and all(0 < b < x for x, b in zip(a, beta))
+    e = sum(Fraction(b, x) for x, b in zip(a, beta, strict=True)) + Fraction(1, p)
+    assert e.denominator == 1 and all(0 < b < x for x, b in zip(a, beta, strict=True))
     return int(e), beta
 
 
@@ -56,13 +56,18 @@ def test_reciprocal_sum_screen() -> None:
             assert normalized_data((2, 3, 5, r))[0] >= 2
     for k in (3, 4):
         for a in combinations(range(2, 21), k):
-            if all(gcd(x, y) == 1 for x, y in combinations(a, 2)):
-                if sum(Fraction(1, x) for x in a) >= 1:
-                    assert normalized_data(a)[0] >= 2
+            if (
+                all(gcd(x, y) == 1 for x, y in combinations(a, 2))
+                and sum(Fraction(1, x) for x in a) >= 1
+            ):
+                assert normalized_data(a)[0] >= 2
 
 
 def multiply(a: list[list[int]], b: list[list[int]]) -> list[list[int]]:
-    return [[sum(x*y for x, y in zip(row, col)) for col in zip(*b)] for row in a]
+    return [
+        [sum(x*y for x, y in zip(row, col, strict=True)) for col in zip(*b, strict=True)]
+        for row in a
+    ]
 
 
 def identity(n: int) -> list[list[int]]:

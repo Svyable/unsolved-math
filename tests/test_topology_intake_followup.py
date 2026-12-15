@@ -1,11 +1,11 @@
-"""Exact arithmetic regressions for topology intake batches 7–8 (issue #29)."""
+"""Exact arithmetic regressions for topology intake batches 7-8 (issue #29)."""
 
 from fractions import Fraction
 from math import gcd, isqrt
 
 
 def torus_signature(p: int, q: int, t: Fraction) -> int:
-    """Levine–Tristram signature away from roots, positive torus knot convention."""
+    """Levine-Tristram signature away from roots, positive torus knot convention."""
     if p < 2 or q < 2 or gcd(p, q) != 1 or not 0 < t < 1:
         raise ValueError("expected coprime torus knot parameters and 0 < t < 1")
     spectrum = [Fraction(i, p) + Fraction(j, q) for i in range(1, p) for j in range(1, q)]
@@ -15,7 +15,7 @@ def torus_signature(p: int, q: int, t: Fraction) -> int:
 
 
 def test_opposite_signature_witnesses() -> None:
-    # Feller–Park, arXiv:2009.01815, Theorem 1.1: both signs matter.
+    # Feller-Park, arXiv:2009.01815, Theorem 1.1: both signs matter.
     for t, a, b in [(Fraction(3, 20), -4, -2), (Fraction(2, 5), -6, -8)]:
         assert (torus_signature(3, 5, t), torus_signature(2, 9, t)) == (a, b)
     assert torus_signature(3, 5, Fraction(1, 2)) == -8

@@ -10,9 +10,9 @@ IDENTITY: Matrix = (1, 0, 0, 1)
 
 
 def mul(a: Matrix, b: Matrix, modulus: int = 0) -> Matrix:
-    i, j, k, l = a
+    i, j, k, d = a
     m, n, o, p = b
-    values = (i * m + j * o, i * n + j * p, k * m + l * o, k * n + l * p)
+    values = (i * m + j * o, i * n + j * p, k * m + d * o, k * n + d * p)
     if modulus:
         return (values[0] % modulus, values[1] % modulus,
                 values[2] % modulus, values[3] % modulus)
@@ -27,9 +27,9 @@ def power(a: Matrix, exponent: int, modulus: int = 0) -> Matrix:
 
 
 def inverse(a: Matrix, modulus: int) -> Matrix:
-    i, j, k, l = a
-    assert (i * l - j * k) % modulus == 1
-    return (l % modulus, -j % modulus, -k % modulus, i % modulus)
+    i, j, k, d = a
+    assert (i * d - j * k) % modulus == 1
+    return (d % modulus, -j % modulus, -k % modulus, i % modulus)
 
 
 def generated(generators: list[Matrix], modulus: int) -> set[Matrix]:
@@ -72,7 +72,7 @@ def test_special_linear_kernel_witnesses() -> None:
             z = mul(mul(x, z, prime), xi, prime)
         kernel_image = generated(conjugates, prime)
         assert len(kernel_image) == prime * (prime**2 - 1)
-        assert all((i * l - j * k) % prime == 1 for i, j, k, l in kernel_image)
+        assert all((i * d - j * k) % prime == 1 for i, j, k, d in kernel_image)
 
 
 def test_homology_recurrence_smith_factors() -> None:

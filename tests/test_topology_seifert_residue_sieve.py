@@ -29,7 +29,7 @@ from math import gcd, prod
 def direct_weight(a: tuple[int, ...]) -> int:
     p = prod(a)
     b = [-pow(p // x, -1, x) % x for x in a]
-    e = (1 + sum(y * (p // x) for x, y in zip(a, b)))
+    e = (1 + sum(y * (p // x) for x, y in zip(a, b, strict=True)))
     assert e % p == 0
     return e // p
 
@@ -37,7 +37,7 @@ def direct_weight(a: tuple[int, ...]) -> int:
 def sieve_weight(a: tuple[int, ...], r: int) -> int:
     m = prod(a)
     b = [-pow(r * (m // x), -1, x) % x for x in a]
-    t = sum(y * (m // x) for x, y in zip(a, b))
+    t = sum(y * (m // x) for x, y in zip(a, b, strict=True))
     assert gcd(t, m) == 1
     return (t + m - 1) // m
 
@@ -56,7 +56,7 @@ def test_periodicity_and_complement() -> None:
             e = sieve_weight(a, r)
             assert e + sieve_weight(a, m-r) == len(a)+1
             for k in (1, 2, 7):
-                assert direct_weight(a+(r+k*m,)) == e
+                assert direct_weight((*a, r + k * m)) == e
         if len(a) == 2:
             assert 2*len(survivors(a)) == sum(gcd(r, m)==1 for r in range(1, m))
 
@@ -64,7 +64,10 @@ def test_periodicity_and_complement() -> None:
 def test_crt_count_and_existence() -> None:
     for a in ((2, 3), (3, 5), (2, 3, 5), (2, 3, 7), (3, 5, 7), (2, 3, 7, 11)):
         units = [[b for b in range(1, x) if gcd(b, x)==1] for x in a]
-        count = sum(sum(Fraction(b, x) for b, x in zip(bs, a)) < 1 for bs in product(*units))
+        count = sum(
+            sum(Fraction(b, x) for b, x in zip(bs, a, strict=True)) < 1
+            for bs in product(*units)
+        )
         assert len(survivors(a)) == count
         assert bool(count) == (sum(Fraction(1, x) for x in a) < 1)
 

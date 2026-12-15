@@ -64,7 +64,7 @@ def schreier(w: Word) -> tuple[IndexedWord, int]:
 def lift(w: IndexedWord) -> Word:
     out: Word = ()
     for i, s in w:
-        a = power(1, i) + (2, -1) + power(1, -i)
+        a = (*power(1, i), 2, -1, *power(1, -i))
         out += a if s > 0 else inv(a)
     return reduce_word(out)
 
@@ -84,7 +84,7 @@ def cyclic_reduce(w: IndexedWord) -> IndexedWord:
 
 
 def relator(w: IndexedWord) -> IndexedWord:
-    return cyclic_reduce(((0, 1),) + shift(w) + indexed_inv(w))
+    return cyclic_reduce(((0, 1), *shift(w), *indexed_inv(w)))
 
 
 def normalize(w: Word) -> IndexedWord:

@@ -3,7 +3,7 @@
 Universal interpolation and growth are proved in issue #29, not by these tests.
 Permutations compose right factor first.
 """
-from itertools import product
+from itertools import pairwise, product
 
 Perm = tuple[int, ...]
 
@@ -107,8 +107,8 @@ def test_fixed_alphabet_long_marker() -> None:
     r = 3
     R = r+2
     marker = (unit,)*R+(u, v)
-    blocks = [marker + free + (u, v) for l in (r-2, r-1)
-              for free in product(p, repeat=l)]
+    blocks = [marker + free + (u, v) for free_length in (r-2, r-1)
+              for free in product(p, repeat=free_length)]
     windows = set()
     k = 2*max(map(len, blocks))+R+2
     for chain in product(blocks, repeat=3):
@@ -116,7 +116,7 @@ def test_fixed_alphabet_long_marker() -> None:
         windows.update(seq[i:i+k+1] for i in range(len(seq)-k))
     assert windows
     for b in windows:
-        a = tuple(mul(x, inv(y)) for x,y in zip(b,b[1:],strict=False))
+        a = tuple(mul(x, inv(y)) for x,y in pairwise(b))
         pos = next(i for i in range(len(b)-R-1) if len(set(b[i:i+R])) == 1)
         assert b[pos:pos+R+2] == marker
         for t in range(1,R):
@@ -155,11 +155,11 @@ def test_interval_block_lengths_linear_cutoff() -> None:
             lengths = [A]*(s-1) + [A+j]
             free = 0
             for length in lengths:
-                l = length-marker
-                z, v = divmod(l,r)
+                free_length = length-marker
+                z, v = divmod(free_length,r)
                 assert z >= v
-                assert (z-v)*r+v*(r+1) == l
-                free += l-2*z
+                assert (z-v)*r+v*(r+1) == free_length
+                free += free_length-2*z
             # free/n >= 1-marker/A-2/r, exact rational arithmetic.
             assert free*A*r >= n*(A*r-marker*r-2*A)
     r, t = 400, 400
